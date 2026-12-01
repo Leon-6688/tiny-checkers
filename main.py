@@ -8,10 +8,7 @@ for _ in range(161):
  Z.append(x)
 S=Z.pop()
 Z=[Z[i*32:(i+1)*32] for i in range(5)]
-J=(3,4,-5,-4)
 ND=[0];TT={};KL={};HI={}
-BUD=15000
-INF=10**6
 def st(q,d):
  r=q//4
  t=q+(3,4,-5,-4)[d]+(r&1)
@@ -27,7 +24,7 @@ def cp(b,s,i,pa,ou):
   k=st(j,d)
   if k<0 or b[j]*s>=0 or b[k]:continue
   q=b[j];b[j]=0;b[i]=0;b[k]=p
-  if (p==1 and k//4==7) or (p==-1 and k//4==0):
+  if(p==1 and k>27)or(p==-1 and k<4):
    ou.append(pa+[k]);f=True
   else:f=cp(b,s,k,pa+[k],ou) or f
   b[k]=0;b[i]=p;b[j]=q
@@ -52,37 +49,35 @@ def ev(b,s):
   if p:
    r=q//4;f=(q%4)*2+(r&1)
    if p*p==1:
-    v=100+((r if p>0 else 7-r)*6)+(3-abs(f-3))*2
-    if (p>0 and r==0) or (p<0 and r==7):v+=6
-   else:v=150+((3-abs(f-3))+(3-abs(r-3)))*2
+    v=100+(abs(r-7*(p<0))*6)+(3-abs(f-3))*2
+    if r==7*(p<0):v+=6
+   else:v=200+((3-abs(f-3))+(3-abs(r-3)))*2
    t+=v if p>0 else -v
  return t*s
 def h0(b,s):
- z=S if s>0 else 0
+ z=S*(s>0)
  for q,p in enumerate(b):
   if p:z^=Z[p+2][q]
  return z
 def do(b,h,mv,s):
  n=list(b);z=h^S;p=n[mv[0]];z^=Z[p+2][mv[0]];n[mv[0]]=0
  for a,c in zip(mv,mv[1:]):
-  if c//4-a//4 in(2,-2):
+  if abs(c-a)>6:
    m=(a+c)//2+(a//4&1);q=n[m];z^=Z[q+2][m];n[m]=0
  q=mv[-1]
- if p==1 and q//4==7:p=2
- elif p==-1 and q//4==0:p=-2
+ if p==1 and q>27:p=2
+ elif p==-1 and q<4:p=-2
  n[q]=p;z^=Z[p+2][q]
  return n,z
-def nm(q):
- return C[(q%4)*2+(q//4)%2]+str(q//4+1)
 def od(b,s,ms,h,pl):
  e=TT.get(h);tm=e[3] if e else None;kl=KL.get(pl,())
  def k(mv):
   v=0
   if mv==tm:v+=10000
   for x,y in zip(mv,mv[1:]):
-   if y//4-x//4 in(2,-2):
+   if abs(y-x)>6:
     q=b[(x+y)//2+(x//4&1)];v+=100 if q*q==1 else 150
-  if abs(b[mv[0]])==1 and mv[-1]//4 in(0,7):v+=60
+  if abs(b[mv[0]])==1 and mv[-1]%28<4:v+=60
   if mv in kl:v+=500
   v+=HI.get((mv[0],mv[-1]),0)
   return -v
@@ -90,7 +85,7 @@ def od(b,s,ms,h,pl):
 class A(Exception):pass
 def qs(b,h,s,a,be,pl):
  ND[0]+=1
- if ND[0]>=BUD:raise A
+ if ND[0]>=15000:raise A
  v=ev(b,s)
  if v>=be:return be
  if v>a:a=v
@@ -98,7 +93,7 @@ def qs(b,h,s,a,be,pl):
  if not ms:return -100000+pl
  ms=sorted(ms,key=lambda m:-abs(b[(m[0]+m[1])//2+(m[0]//4&1)]))
  for mv in ms:
-  if abs(mv[1]//4-mv[0]//4)!=2:return a
+  if abs(mv[1]-mv[0])<7:return a
   nb,nh=do(b,h,mv,s)
   v=-qs(nb,nh,-s,-be,-a,pl+1)
   if v>a:a=v
@@ -106,7 +101,7 @@ def qs(b,h,s,a,be,pl):
  return a
 def sr(b,h,s,d,a,be,pl):
  ND[0]+=1
- if ND[0]>=BUD:raise A
+ if ND[0]>=15000:raise A
  e=TT.get(h)
  if e and e[0]>=d:
   if e[1]==0:return e[2]
@@ -117,7 +112,8 @@ def sr(b,h,s,d,a,be,pl):
  ms=gn(b,s)
  if not ms:return -100000+pl
  ms=od(b,s,ms,h,pl)
- a0=a;bv=-INF;bm=ms[0]
+ if e and e[3] in ms:ms.remove(e[3]);ms.insert(0,e[3])
+ a0=a;bv=-10**6;bm=ms[0]
  for mv in ms:
   nb,nh=do(b,h,mv,s)
   v=-sr(nb,nh,-s,d-1,-be,-a,pl+1)
@@ -138,14 +134,16 @@ def bt(b,h,s):
  ND[0]=0;best=ms[0];d=1
  try:
   while d<=24:
-   a=-INF;bv=-INF;bb=ms[0]
-   for mv in od(b,s,ms,h,0):
+   a=-10**6;bv=-10**6;bb=ms[0]
+   ms=od(b,s,ms,h,0)
+   if best in ms:ms.remove(best);ms.insert(0,best)
+   for mv in ms:
     nb,nh=do(b,h,mv,s)
-    v=-sr(nb,nh,-s,d-1,-INF,-a,1)
+    v=-sr(nb,nh,-s,d-1,-10**6,-a,1)
     if v>bv:bv=v;bb=mv
     if v>a:a=v
    best=bb;d+=1
- except A:pass
+ except A:0
  return best
 def ps(t):
  f=t.split()
@@ -155,7 +153,7 @@ def rq(p,o):
   try:
    q=u.Request(os.environ["MAKEFUN_ENV_URL"]+p,data=json.dumps(o).encode(),headers={"Content-Type":"application/json"})
    return json.load(u.urlopen(q,timeout=9))
-  except Exception:continue
+  except:continue
  raise SystemExit(1)
 while True:
  g=rq("/game",{})
@@ -164,4 +162,4 @@ while True:
   b,s=ps(g["position"])
   try:mv=bt(b,h0(b,s),s)
   except Exception:mv=gn(b,s)[0]
-  g=rq("/move",{"game":g["game"],"move":"".join(nm(x) for x in mv)})
+  g=rq("/move",{"game":g["game"],"move":"".join(C[(x%4)*2+(x//4)%2]+str(x//4+1) for x in mv)})

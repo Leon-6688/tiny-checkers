@@ -21,10 +21,12 @@ after another until the env says the trial is done.
   budget of 15,000 nodes per move, never a clock, so a replay plays
   the same moves. A transposition table (Zobrist hash), killer moves
   and a history table order the moves; captures are searched first,
-  then crownings, killers, history.
+  then crownings, killers, history. The transposition table's stored
+  best move is tried first at every node, and at the root the previous
+  iteration's best move is tried first.
 - **Quiescence**: past the search depth, every forced capture is
   searched on, so a leaf is never a position with a capture to make.
-- **Evaluation**: a man is 100, a king 150, plus piece-square terms:
+- **Evaluation**: a man is 100, a king 200, plus piece-square terms:
   men gain for advancing and holding the centre, kings gain for
   centralising, and men on their home rank get a small guard bonus.
   A side with no legal move is mated.
